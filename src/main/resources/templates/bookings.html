@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meine Buchungen · CampusBooking</title>
+    <link rel="stylesheet" th:href="@{/css/campus.css}">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">cb</span>
+            CampusBooking
+        </a>
+
+        <nav aria-label="Hauptnavigation">
+            <a class="nav-link" th:href="@{/}">Räume</a>
+            <a class="nav-link"
+               th:href="@{/bookings}"
+               aria-current="page">
+                Meine Buchungen
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="page-heading">
+        <p class="eyebrow">Deine Übersicht</p>
+        <h1>Meine Buchungen</h1>
+        <p class="subtitle">
+            Hier findest du deine reservierten Zeiträume.
+            Auch vergangene und stornierte Buchungen bleiben sichtbar.
+        </p>
+    </div>
+
+    <div class="alert alert-success"
+         role="status"
+         th:if="${successMessage != null}"
+         th:text="${successMessage}">
+    </div>
+
+    <div class="alert alert-error"
+         role="alert"
+         th:if="${errorMessage != null}"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="section-bar">
+        <h2>Alle Buchungen</h2>
+        <span class="count"
+              th:text="|${#lists.size(bookings)} Einträge|">
+            0 Einträge
+        </span>
+    </div>
+
+    <section class="card empty-state"
+             th:if="${#lists.isEmpty(bookings)}">
+        <h2>Dein nächster Lernplatz wartet.</h2>
+        <p>Du hast bisher keine Räume gebucht.</p>
+        <a class="button" th:href="@{/}">Räume entdecken</a>
+    </section>
+
+    <div class="booking-list">
+        <article class="card booking-item"
+                 th:each="booking : ${bookings}">
+
+            <div>
+                <span class="badge"
+                      th:classappend="${booking.Status().name() == 'CANCELLED'}
+                                      ? 'badge-cancelled' : ''"
+                      th:text="${booking.Status().name() == 'CANCELLED'}
+                               ? 'Storniert' : 'Bestätigt'">
+                    Bestätigt
+                </span>
+
+                <h2 th:text="|Raum-ID ${booking.RoomId()}|">
+                    Raum-ID 1
+                </h2>
+
+                <p>
+                    <time th:datetime="${booking.StartTime()}"
+                          th:text="${#temporals.format(
+                              booking.StartTime(), 'dd.MM.yyyy · HH:mm')}">
+                        01.12.2026 · 10:00
+                    </time>
+                    –
+                    <time th:datetime="${booking.EndTime()}"
+                          th:text="${#temporals.format(
+                              booking.EndTime(), 'dd.MM.yyyy · HH:mm')}">
+                        01.12.2026 · 12:00
+                    </time>
+                </p>
+
+                <p th:text="|Buchung #${booking.BookingId()}|">
+                    Buchung #1
+                </p>
+            </div>
+
+            <form th:if="${booking.Status().name() == 'ACTIVE'}"
+                  th:action="@{/bookings/{id}/cancel(
+                      id=${booking.BookingId()})}"
+                  method="post"
+                    onsubmit="return confirm('Möchtest du diese Buchung wirklich stornieren?');">
+                <button class="button button-danger"
+                        type="submit"
+                        th:aria-label="|Buchung ${booking.BookingId()} stornieren|">
+                    Stornieren
+                </button>
+            </form>
+        </article>
+    </div>
+
+    <p class="info-note" th:unless="${#lists.isEmpty(bookings)}">
+        Stornierungen sind bis zum Ende des gebuchten Zeitraums möglich.
+        Alle Zeiten gelten für Europe/Berlin.
+    </p>
+</main>
+
+<footer class="footer">
+    CampusBooking · Gemeinsam besser lernen.
+</footer>
+
+</body>
+</html>
