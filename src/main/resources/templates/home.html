@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Räume · CampusBooking</title>
+    <link rel="stylesheet" th:href="@{/css/campus.css}">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">cb</span>
+            CampusBooking
+        </a>
+
+        <nav aria-label="Hauptnavigation">
+            <a class="nav-link" th:href="@{/}" aria-current="page">
+                Räume
+            </a>
+            <a class="nav-link" th:href="@{/bookings}">
+                Meine Buchungen
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="page-heading">
+        <p class="eyebrow">Dein Campus. Dein Lernplatz.</p>
+        <h1>Raum für deine nächste Idee.</h1>
+        <p class="subtitle">
+            Wähle einen Raum und reserviere einen passenden Zeitraum
+            für dich oder deine Lerngruppe.
+        </p>
+    </div>
+
+    <div class="alert alert-success"
+         role="status"
+         th:if="${successMessage != null}"
+         th:text="${successMessage}">
+    </div>
+
+    <div class="alert alert-error"
+         role="alert"
+         th:if="${errorMessage != null}"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="section-bar">
+        <h2>Räume auf dem Campus</h2>
+        <span class="count"
+              th:text="|${#lists.size(rooms)} Räume|">
+            0 Räume
+        </span>
+    </div>
+
+    <div class="card empty-state" th:if="${#lists.isEmpty(rooms)}">
+        <h2>Noch keine Räume hinterlegt</h2>
+        <p>Sobald Räume angelegt wurden, findest du sie hier.</p>
+    </div>
+
+    <div class="room-grid">
+        <article class="card room-card" th:each="room : ${rooms}">
+            <div class="room-symbol" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 21h16M7 21V4h10v17M10 4V2h7v2"/>
+                    <path d="M13 12h1"/>
+                </svg>
+            </div>
+
+            <p class="eyebrow">Campusraum</p>
+            <h2 th:text="|Raum ${room.RoomNr()}|">RoomNr</h2>
+
+            <p class="room-meta">
+                Bis zu
+                <strong th:text="${room.Capacity()}">Capacity</strong>
+                Personen
+            </p>
+
+            <a class="button"
+               th:href="@{/rooms/{id}/book(id=${room.Room_id()})}"
+               th:aria-label="|Raum ${room.RoomNr()} buchen|">
+                Zeitraum auswählen
+            </a>
+        </article>
+    </div>
+
+    <p class="info-note">
+        Du kannst einen Raum für bis zu sechs Stunden buchen.
+        Die Verfügbarkeit wird beim Abschicken deiner Buchung geprüft.
+    </p>
+</main>
+
+<footer class="footer">
+    CampusBooking · Gemeinsam besser lernen.
+</footer>
+
+</body>
+</html>

@@ -50,6 +50,6 @@ public class Booking {
         if(Status != BookingStatus.ACTIVE) {
             throw new IllegalStateException("Booking is not active");
         }
-        Status = BookingStatus.CANCELLED;
+        this.Status = BookingStatus.CANCELLED;
     }
 }

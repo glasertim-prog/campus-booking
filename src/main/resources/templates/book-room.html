@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|Raum ${room.RoomNr()} buchen · CampusBooking|">
+        Raum buchen · CampusBooking
+    </title>
+    <link rel="stylesheet" th:href="@{/css/campus.css}">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">cb</span>
+            CampusBooking
+        </a>
+
+        <nav aria-label="Hauptnavigation">
+            <a class="nav-link" th:href="@{/}">Räume</a>
+            <a class="nav-link" th:href="@{/bookings}">
+                Meine Buchungen
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <a class="back-link" th:href="@{/}">← Zur Raumübersicht</a>
+
+    <div class="page-heading">
+        <p class="eyebrow">Neue Buchung</p>
+        <h1 th:text="|Raum ${room.RoomNr()} buchen|">
+            Raum B-501 buchen
+        </h1>
+        <p class="subtitle">
+            Wann brauchst du den Raum? Wähle Beginn und Ende deiner Buchung.
+        </p>
+    </div>
+
+    <div class="alert alert-error"
+         role="alert"
+         th:if="${errorMessage != null}"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="booking-layout">
+        <section class="card" aria-labelledby="period-heading">
+            <h2 id="period-heading">Dein Zeitraum</h2>
+            <p class="muted">Alle Zeitangaben gelten für Europe/Berlin.</p>
+
+            <form th:action="@{/bookings}" method="post">
+                <input type="hidden"
+                       name="roomId"
+                       th:value="${room.Room_id()}">
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="startTime">Beginn</label>
+                        <input id="startTime"
+                               name="startTime"
+                               type="datetime-local"
+                               th:value="${startTime}"
+                               aria-describedby="period-help"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="endTime">Ende</label>
+                        <input id="endTime"
+                               name="endTime"
+                               type="datetime-local"
+                               th:value="${endTime}"
+                               aria-describedby="period-help"
+                               required>
+                    </div>
+                </div>
+
+                <p class="form-help" id="period-help">
+                    Der Beginn darf nicht in der Vergangenheit liegen.
+                    Eine Buchung darf höchstens sechs Stunden dauern.
+                </p>
+
+                <div class="form-actions">
+                    <button class="button" type="submit">
+                        Verbindlich buchen
+                    </button>
+                    <a class="button button-secondary" th:href="@{/}">
+                        Zurück
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="card" aria-labelledby="room-heading">
+            <p class="eyebrow">Dein ausgewählter Raum</p>
+            <h2 id="room-heading"
+                th:text="|Raum ${room.RoomNr()}|">
+                Raum B-501
+            </h2>
+
+            <dl class="details">
+                <div>
+                    <dt>Kapazität</dt>
+                    <dd th:text="|${room.Capacity()} Personen|">
+                        25 Personen
+                    </dd>
+                </div>
+                <div>
+                    <dt>Maximale Dauer</dt>
+                    <dd>6 Stunden</dd>
+                </div>
+            </dl>
+
+            <p class="info-note">
+                Du kannst deine Buchung vor Beginn und während
+                des gebuchten Zeitraums stornieren.
+            </p>
+        </aside>
+    </div>
+</main>
+
+<footer class="footer">
+    CampusBooking · Gemeinsam besser lernen.
+</footer>
+
+</body>
+</html>
