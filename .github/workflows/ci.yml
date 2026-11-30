@@ -22,5 +22,12 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Build and test
-        run: mvn --batch-mode verify
+      - name: Install Chromium for E2E tests
+        run: >
+          mvn --batch-mode exec:java
+          -Dexec.mainClass=com.microsoft.playwright.CLI
+          -Dexec.classpathScope=test
+          "-Dexec.args=install --with-deps chromium"
+
+      - name: Build and run all tests
+        run: mvn --batch-mode verify -Pe2e
