@@ -2,13 +2,33 @@ package de.tyma.campusbooking.model;
 
 public class Booking {
 
-    private final int Booking_id;
+    private final Integer Booking_id;
     private final User user;
     private final Room room;
     private final BookingPeriod period;
     private BookingStatus Status;
 
-    public Booking(int Booking_id, User user, Room room, BookingPeriod period) {
+    //Booking Constructor for not existing Booking
+    public Booking(User user, Room room, BookingPeriod period) {
+        if(user == null) {
+            throw new IllegalArgumentException("User must not be null");
+        }
+        if(room == null) {
+            throw new IllegalArgumentException("Room must not be null");
+        }
+        if(period == null) {
+            throw new IllegalArgumentException("Period must not be null");
+        }
+        this.Booking_id = null;
+        this.user = user;
+        this.room = room;
+        this.period = period;
+        this.Status = BookingStatus.ACTIVE;
+
+    }
+
+    //Booking Constructor for already existing Booking
+    public Booking(Integer Booking_id, User user, Room room, BookingPeriod period, BookingStatus Status) {
         if(user == null) {
             throw new IllegalArgumentException("User must not be null");
         }
@@ -22,11 +42,11 @@ public class Booking {
         this.user = user;
         this.room = room;
         this.period = period;
-        this.Status = BookingStatus.ACTIVE;
+        this.Status = Status;
 
     }
 
-    public int getBooking_id() {
+    public Integer getBooking_id() {
         return Booking_id;
     }
 

@@ -1,7 +1,9 @@
 package de.tyma.campusbooking.service;
 
 import de.tyma.campusbooking.dto.BookingView;
+import de.tyma.campusbooking.exception.BookingConflictException;
 import de.tyma.campusbooking.model.*;
+import de.tyma.campusbooking.support.InMemoryBookingRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +24,7 @@ class BookingServiceTest {
 
     private MutableClock clock;
     private BookingService service;
+    private InMemoryBookingRepository bookingRepository;
     private User user;
     private User otherUser;
     private Room room;
@@ -29,7 +32,8 @@ class BookingServiceTest {
     @BeforeEach
     void setUp() {
         clock = new MutableClock(NOW, ZONE);
-        service = new BookingService(clock);
+        bookingRepository = new InMemoryBookingRepository();
+        service = new BookingService(clock, bookingRepository);
 
         user = new User("Tyma", "tyma@example.com", 1);
         otherUser = new User("Alex", "alex@example.com", 2);
@@ -58,7 +62,7 @@ class BookingServiceTest {
     void rejectsNullClock() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new BookingService(null)
+                () -> new BookingService(null, bookingRepository)
         );
     }
 
@@ -140,7 +144,7 @@ class BookingServiceTest {
     void rejectsOverlapEvenForDifferentUser() {
         BookingView existing = createBooking();
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(BookingConflictException.class, () ->
                 service.createBooking(otherUser, room, period(12, 14)));
 
         assertEquals(List.of(existing), service.getBookingsForUser(user));
@@ -153,7 +157,7 @@ class BookingServiceTest {
 
         Room sameRoomId = new Room("B-501", room.getRoom_id(), 25);
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(BookingConflictException.class, () ->
                 service.createBooking(user, sameRoomId, period(12, 14)));
     }
 
@@ -185,7 +189,7 @@ class BookingServiceTest {
         createBooking(); // 11:00–13:00
         service.createBooking(user, room, period(15, 16));
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(BookingConflictException.class, () ->
                 service.createBooking(user, room, period(12, 14)));
 
         assertEquals(2, service.getBookingsForUser(user).size());
@@ -215,7 +219,7 @@ class BookingServiceTest {
 
         service.createBooking(user, room, period(12, 14));
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(BookingConflictException.class, () ->
                 service.createBooking(user, room, period(11, 13)));
     }
 

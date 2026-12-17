@@ -11,6 +11,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: campus
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: campus_booking_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U campus -d campus_booking_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+        DB_URL: jdbc:postgresql://localhost:5432/campus_booking_test
+        DB_USER: campus
+        DB_PASSWORD: testpassword
+
     steps:
       - name: Download repository
         uses: actions/checkout@v6

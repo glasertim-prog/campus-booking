@@ -27,7 +27,7 @@ public class BookingTest {
         User user = createUser();
         Room room = createTestRoom();
         BookingPeriod period = createBookingPeriod();
-        return new Booking(1, user, room, period);
+        return new Booking(user, room, period);
     }
 
     @Test
@@ -36,9 +36,9 @@ public class BookingTest {
         Room room = createTestRoom();
         BookingPeriod period = createBookingPeriod();
 
-        Booking booking = new Booking(1, user, room, period);
+        Booking booking = new Booking(user, room, period);
 
-        assertEquals(1, booking.getBooking_id());
+        assertNull(booking.getBooking_id());
         assertSame(user, booking.getUser());
         assertSame(room, booking.getRoom());
         assertSame(period, booking.getBookingperiod());
@@ -81,7 +81,7 @@ public class BookingTest {
         BookingPeriod period = createBookingPeriod();
 
         assertThrows(IllegalArgumentException.class, () -> {
-            new Booking(1, null, room, period);
+            new Booking(null, room, period);
         });
     }
 
@@ -91,7 +91,7 @@ public class BookingTest {
         BookingPeriod period = createBookingPeriod();
 
         assertThrows(IllegalArgumentException.class, () -> {
-            new Booking(1, user, null, period);
+            new Booking(user, null, period);
         });
     }
 
@@ -101,7 +101,7 @@ public class BookingTest {
         Room room = createTestRoom();
 
         assertThrows(IllegalArgumentException.class, () -> {
-            new Booking(1, user, room, null);
+            new Booking(user, room, null);
         });
     }
 }
