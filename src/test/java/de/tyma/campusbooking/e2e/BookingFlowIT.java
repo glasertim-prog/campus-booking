@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -28,12 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
+@ActiveProfiles("test")
 @Import(BookingFlowIT.FixedClockConfig.class)
-@DirtiesContext(
-        classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD
-)
 @Execution(ExecutionMode.SAME_THREAD)
-class BookingFlowIT {
+class BookingFlowIT extends DatabaseE2ETest {
 
     private static final String START = "2026-12-01T11:00";
     private static final String END = "2026-12-01T13:00";
@@ -164,7 +163,7 @@ class BookingFlowIT {
         );
 
         assertThat(page.getByRole(AriaRole.ALERT)).hasText(
-                "Booking time period overlaps with existing bookings"
+                "Der Raum wurde inzwischen für diesen Zeitraum gebucht."
         );
 
         assertThat(page.locator("main h1"))

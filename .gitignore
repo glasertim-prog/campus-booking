@@ -1,6 +1,8 @@
 target/
 .idea/
 *.iml
+.env
+.run/
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup

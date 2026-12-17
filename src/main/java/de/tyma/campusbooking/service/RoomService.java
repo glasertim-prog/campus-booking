@@ -2,30 +2,33 @@ package de.tyma.campusbooking.service;
 
 import de.tyma.campusbooking.dto.RoomView;
 import de.tyma.campusbooking.model.Room;
+import de.tyma.campusbooking.persistence.entity.RoomEntity;
+import de.tyma.campusbooking.persistence.repository.RoomJpaRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class RoomService {
 
-    private final List<Room> Rooms = List.of(
-            new Room("B-501", 1, 25),
-            new Room("A-200", 2, 30));
+    private final RoomJpaRepository roomJpaRepository;
+
+    public RoomService(RoomJpaRepository roomJpaRepository) {
+        this.roomJpaRepository = roomJpaRepository;
+    }
 
     public Room getRoomById(int RoomId) {
+        RoomEntity roomEntity = roomJpaRepository.findById(RoomId).
+                orElseThrow(() -> new IllegalArgumentException("Room not found"));
 
-        for(Room room : Rooms) {
-            if(room.getRoom_id() == RoomId) {
-                return room;
-            }
-        }
-        throw new IllegalArgumentException("Room not found");
+        return new Room(roomEntity.getRoomNr(), roomEntity.getRoom_id(), roomEntity.getCapacity());
+
     }
 
     public List<RoomView> getRooms(){
         List<RoomView> RoomViews = new ArrayList<>();
-        for(Room room : Rooms) {
-            RoomViews.add(toView(room));
+
+        for(RoomEntity roomEntity : roomJpaRepository.findAll()) {
+            RoomViews.add(new RoomView(roomEntity.getRoomNr(), roomEntity.getRoom_id(), roomEntity.getCapacity()));
         }
         return RoomViews;
     }
